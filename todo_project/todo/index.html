@@ -1,0 +1,167 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Todo App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: linear-gradient(135deg, #ff7e5f, #feb47b, #ffffff);
+            background-size: 300% 300%;
+            animation: gradientBG 8s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 350px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .task-count {
+            text-align: center;
+            color: gray;
+            margin-bottom: 15px;
+        }
+
+        form {
+            margin-bottom: 10px;
+        }
+
+        input[type="text"] {
+            width: 70%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 8px 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #ff7e5f;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .todo-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .done {
+            text-decoration: line-through;
+            color: gray;
+            opacity: 0.7;
+        }
+
+        .delete-btn {
+            background: crimson;
+        }
+
+        .clear-btn {
+            width: 100%;
+            margin-top: 10px;
+            background: black;
+        }
+
+        label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>My Todo List</h1>
+    <div class="task-count">{{ task_count }} tasks</div>
+
+    <!-- Add Task -->
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="title" placeholder="Add a new task..." required>
+        <button type="submit" name="add_task">Add</button>
+    </form>
+
+    <!-- Todo List -->
+    {% for todo in todos %}
+    <form method="POST" class="todo-item">
+        {% csrf_token %}
+        <input type="hidden" name="task_id" value="{{ todo.id }}">
+
+        <div class="todo-left">
+            <label>
+                <input type="checkbox"
+                       name="toggle_complete"
+                       onchange="this.form.submit()"
+                       {% if todo.completed %}checked{% endif %}>
+
+                <span class="{% if todo.completed %}done{% endif %}">
+                    {{ todo.title }}
+                </span>
+            </label>
+        </div>
+
+        <button class="delete-btn" name="delete_task">X</button>
+    </form>
+    {% empty %}
+        <p style="text-align:center; color:gray;">No tasks yet</p>
+    {% endfor %}
+
+    <!-- Clear All -->
+    <form method="POST">
+        {% csrf_token %}
+        <button class="clear-btn"
+                name="clear_all"
+                onclick="return confirm('Delete all tasks?')">
+            Clear All
+        </button>
+    </form>
+
+</div>
+
+</body>
+</html>
